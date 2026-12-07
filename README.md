@@ -40,7 +40,7 @@ The ribbon icon toggles between the local file and its remote counterpart. The f
 
 - **GitHub fine-grained personal access token**: optional for public repositories. Includes a **Test connection** button.
 - **Repositories**: display name, owner, repository name, branch, auto refresh, refresh interval and access mode (read-only or read-write) for each repository.
-- **General**: default view (reading or source), preserve scroll position, resolve relative images, resolve Markdown links.
+- **Display**: default view (reading or source), preserve scroll position, resolve relative images, resolve Markdown links.
 - **Large file guard**: warn or block editing above a file size. Viewing is never blocked.
 - **Stored drafts**: see and clear uncommitted drafts kept from closed tabs.
 - **Local to remote path mappings**: vault folder (relative to the vault root), target repository and remote path prefix.

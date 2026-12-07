@@ -1,4 +1,4 @@
-import { Plugin, WorkspaceLeaf, Notice, TFile, MarkdownView } from "obsidian";
+import { Plugin, Notice, TFile, MarkdownView } from "obsidian";
 import { RemoteLiveViewSettings, DEFAULT_SETTINGS, StoredDraft, DRAFT_LIMIT, draftKey } from "./settings/settings";
 import { RemoteLiveViewSettingTab } from "./settings/settings-tab";
 import { GitHubClient } from "./github/github-client";
@@ -126,7 +126,7 @@ export default class RemoteLiveViewPlugin extends Plugin {
         this.gitHubClient.clearCache();
         const treeViews = this.app.workspace.getLeavesOfType(VIEW_TYPE_GITHUB_REMOTE_TREE);
         treeViews.forEach((leaf) => {
-          (leaf.view as RepositoryTreeView).loadAllRepositories();
+          void (leaf.view as RepositoryTreeView).loadAllRepositories();
         });
       },
     });
@@ -137,7 +137,7 @@ export default class RemoteLiveViewPlugin extends Plugin {
       callback: () => {
         const treeViews = this.app.workspace.getLeavesOfType(VIEW_TYPE_GITHUB_REMOTE_TREE);
         if (treeViews.length > 0) {
-          this.activateTreeView();
+          void this.activateTreeView();
           (treeViews[0].view as RepositoryTreeView).focusSearch();
         }
       },
@@ -170,7 +170,7 @@ export default class RemoteLiveViewPlugin extends Plugin {
               type: "file"
             };
             const text = formatRemotePath(ref);
-            copyTextToClipboard(text).then(() => {
+            void copyTextToClipboard(text).then(() => {
               new Notice("Remote path copied.");
             });
           }
@@ -190,7 +190,7 @@ export default class RemoteLiveViewPlugin extends Plugin {
                 type: treeView.lastSelectedNode.type === "tree" ? "folder" : "file"
               };
               const text = formatRemotePath(ref);
-              copyTextToClipboard(text).then(() => {
+              void copyTextToClipboard(text).then(() => {
                 new Notice("Remote path copied.");
               });
             }
@@ -230,7 +230,7 @@ export default class RemoteLiveViewPlugin extends Plugin {
               const { startLine, endLine } = getLineRange(fileView.content, selectionStart, selectionEnd);
 
               const text = formatRemotePathWithLines(ref, startLine, endLine);
-              copyTextToClipboard(text).then(() => {
+              void copyTextToClipboard(text).then(() => {
                 new Notice(`Remote path with line range copied: #L${startLine}${startLine !== endLine ? `-L${endLine}` : ""}`);
               });
             } else {
@@ -239,12 +239,12 @@ export default class RemoteLiveViewPlugin extends Plugin {
               const lines = getReadModeSelectedLines(contentWrapper, undefined, fileView.content);
               if (lines) {
                 const text = formatRemotePathWithLines(ref, lines.startLine, lines.endLine);
-                copyTextToClipboard(text).then(() => {
+                void copyTextToClipboard(text).then(() => {
                   new Notice(`Remote path with line range copied: #L${lines.startLine}${lines.startLine !== lines.endLine ? `-L${lines.endLine}` : ""}`);
                 });
               } else {
                 const text = formatRemotePath(ref);
-                copyTextToClipboard(text).then(() => {
+                void copyTextToClipboard(text).then(() => {
                   new Notice("Could not determine source lines. Copied the file path instead.");
                 });
               }
@@ -276,7 +276,7 @@ export default class RemoteLiveViewPlugin extends Plugin {
           if (isReadWrite && !isBinary && fileView.viewMode !== "edit") {
             if (!checking) {
               fileView.viewMode = "edit";
-              fileView.renderAll();
+              void fileView.renderAll();
             }
             return true;
           }
@@ -294,7 +294,7 @@ export default class RemoteLiveViewPlugin extends Plugin {
         if (fileView && fileView.editSession?.isDirty && fileView.viewMode !== "diff") {
           if (!checking) {
             fileView.viewMode = "diff";
-            fileView.renderAll();
+            void fileView.renderAll();
           }
           return true;
         }
@@ -326,7 +326,7 @@ export default class RemoteLiveViewPlugin extends Plugin {
         const fileView = this.app.workspace.getActiveViewOfType(RemoteFileView);
         if (fileView && (fileView.viewMode === "edit" || fileView.viewMode === "diff")) {
           if (!checking) {
-            (async () => {
+            void (async () => {
               if (fileView.editSession?.isDirty) {
                 const discard = await fileView.promptDiscardChanges();
                 if (!discard) return;
@@ -336,7 +336,7 @@ export default class RemoteLiveViewPlugin extends Plugin {
                 fileView.editSession.isDirty = false;
               }
               fileView.viewMode = this.settings.defaultMode;
-              fileView.renderAll();
+              void fileView.renderAll();
             })();
           }
           return true;
@@ -376,7 +376,7 @@ export default class RemoteLiveViewPlugin extends Plugin {
                      if (lines) { lineStart = lines.startLine; lineEnd = lines.endLine; }
                  }
               }
-              this.navigationService.navigateRemoteFile(ref, { lineStart, lineEnd });
+              void this.navigationService.navigateRemoteFile(ref, { lineStart, lineEnd });
             }
             return true;
           }
@@ -403,7 +403,7 @@ export default class RemoteLiveViewPlugin extends Plugin {
                   lineEnd = lineStart;
                 }
               }
-              this.navigationService.navigateLocalFile(file, { lineStart, lineEnd });
+              void this.navigationService.navigateLocalFile(file, { lineStart, lineEnd });
             }
             return true;
           }
@@ -424,7 +424,7 @@ export default class RemoteLiveViewPlugin extends Plugin {
                 .setTitle("Open matching remote file")
                 .setIcon("globe")
                 .onClick(() => {
-                  this.navigationService.navigateLocalFile(file);
+                  void this.navigationService.navigateLocalFile(file);
                 });
             });
           }
@@ -454,7 +454,7 @@ export default class RemoteLiveViewPlugin extends Plugin {
                     lineStart = editor.getCursor().line + 1;
                     lineEnd = lineStart;
                   }
-                  this.navigationService.navigateLocalFile(file, { lineStart, lineEnd });
+                  void this.navigationService.navigateLocalFile(file, { lineStart, lineEnd });
                 });
             });
           }
@@ -535,7 +535,7 @@ export default class RemoteLiveViewPlugin extends Plugin {
     // Refresh the repository list in active tree views
     const treeViews = this.app.workspace.getLeavesOfType(VIEW_TYPE_GITHUB_REMOTE_TREE);
     treeViews.forEach((leaf) => {
-      (leaf.view as RepositoryTreeView).loadAllRepositories();
+      void (leaf.view as RepositoryTreeView).loadAllRepositories();
     });
   }
 
@@ -555,7 +555,7 @@ export default class RemoteLiveViewPlugin extends Plugin {
       }
     }
     if (leaf) {
-      workspace.revealLeaf(leaf);
+      void workspace.revealLeaf(leaf);
     }
   }
 
@@ -573,7 +573,7 @@ export default class RemoteLiveViewPlugin extends Plugin {
       }
     }
     if (leaf) {
-      workspace.revealLeaf(leaf);
+      void workspace.revealLeaf(leaf);
     }
   }
 
@@ -625,7 +625,7 @@ export default class RemoteLiveViewPlugin extends Plugin {
       const viewState = view.getState();
       if (viewState && viewState.owner) {
         this.app.workspace.trigger(
-          'github-remote-live-view:navigate' as any,
+          'github-remote-live-view:navigate',
           targetLeaf,
           {
             type: VIEW_TYPE_GITHUB_REMOTE_FILE,

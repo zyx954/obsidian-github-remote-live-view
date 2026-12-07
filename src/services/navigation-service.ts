@@ -62,7 +62,7 @@ export class RemoteNavigationService {
       if (treeLeaves.length === 0) return;
 
       if (options.focusExplorer !== false) {
-        this.app.workspace.revealLeaf(treeLeaves[0]);
+        void this.app.workspace.revealLeaf(treeLeaves[0]);
       }
 
       if (options.revealInTree !== false) {

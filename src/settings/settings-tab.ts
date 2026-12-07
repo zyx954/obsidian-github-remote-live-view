@@ -1,6 +1,6 @@
 import { App, PluginSettingTab, Setting, requestUrl, Notice } from "obsidian";
 import RemoteLiveViewPlugin from "../main";
-import { RepositoryConfig, LocalPathMapping } from "./settings";
+import { RepositoryConfig } from "./settings";
 
 function handleTestError(btn: any, status: number) {
   if (status === 401) {
@@ -35,18 +35,18 @@ export class RemoteLiveViewSettingTab extends PluginSettingTab {
     }
 
     // Construct detailed instructions and security notices
-    const descEl = document.createDocumentFragment();
-    descEl.createEl("div", { 
+    const descEl = createFragment();
+    descEl.createDiv({ 
       text: "Optional for public repositories, required for private ones. Create a token in GitHub under Settings → Developer settings → Personal access tokens → Fine-grained tokens, and limit Repository access to the repositories you need. For browsing, grant Contents: Read-only. Grant Contents: Read and write only if you want to commit from Obsidian. Metadata: Read-only is required in both cases." 
     });
     
-    descEl.createEl("div", {
+    descEl.createDiv({
       cls: "remote-setting-note",
       text: "The token is stored in Obsidian's secret storage, not in your vault files or the plugin's data.json. Do not paste it into notes, code, logs or chats."
     });
 
     if (currentToken && currentToken.startsWith("ghp_")) {
-      descEl.createEl("div", {
+      descEl.createDiv({
         cls: "remote-setting-error",
         text: "A classic personal access token is configured. Consider replacing it with a fine-grained token with limited permissions."
       });
@@ -78,13 +78,13 @@ export class RemoteLiveViewSettingTab extends PluginSettingTab {
             if (this.app.secretStorage) {
               this.app.secretStorage.setSecret("github-remote-live-view-token", "");
             }
-            this.display();
+            void this.display();
             return;
           }
           if (this.app.secretStorage) {
             this.app.secretStorage.setSecret("github-remote-live-view-token", trimmed);
           }
-          this.display();
+          void this.display();
         });
     });
 
@@ -196,7 +196,7 @@ export class RemoteLiveViewSettingTab extends PluginSettingTab {
             .onClick(async () => {
               this.plugin.settings.repositories.splice(index, 1);
               await this.plugin.saveSettings();
-              this.display();
+              void this.display();
             })
         );
 
@@ -307,12 +307,12 @@ export class RemoteLiveViewSettingTab extends PluginSettingTab {
             };
             this.plugin.settings.repositories.push(newRepo);
             await this.plugin.saveSettings();
-            this.display();
+            void this.display();
           })
       );
 
-    // General Settings
-    new Setting(containerEl).setName("General").setHeading();
+    // Display settings
+    new Setting(containerEl).setName("Display").setHeading();
 
     new Setting(containerEl)
       .setName("Default view")
@@ -409,15 +409,15 @@ export class RemoteLiveViewSettingTab extends PluginSettingTab {
           .onClick(async () => {
             await this.plugin.clearDrafts();
             new Notice("All stored drafts cleared.");
-            this.display();
+            void this.display();
           })
       );
 
     // Path Mappings List
     new Setting(containerEl).setName("Local to remote path mappings").setHeading();
     const descMappings = containerEl.createEl("p");
-    descMappings.createEl("div", { text: "Map a folder in this vault to a path in a configured repository, so you can jump between the local note and its remote copy." });
-    descMappings.createEl("div", {
+    descMappings.createDiv({ text: "Map a folder in this vault to a path in a configured repository, so you can jump between the local note and its remote copy." });
+    descMappings.createDiv({
       cls: "remote-setting-warning",
       text: "The local path must be relative to the vault root (for example: Projects/my-repo), not an absolute path on your computer."
     });
@@ -438,7 +438,7 @@ export class RemoteLiveViewSettingTab extends PluginSettingTab {
             .onClick(async () => {
               this.plugin.settings.localMappings.splice(index, 1);
               await this.plugin.saveSettings();
-              this.display();
+              void this.display();
             })
         );
 
@@ -537,7 +537,7 @@ export class RemoteLiveViewSettingTab extends PluginSettingTab {
               enabled: true
             });
             await this.plugin.saveSettings();
-            this.display();
+            void this.display();
           })
       );
   }

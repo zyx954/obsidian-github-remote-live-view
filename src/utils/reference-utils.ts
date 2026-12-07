@@ -1,4 +1,3 @@
-import { Notice } from "obsidian";
 import { LocalPathMapping } from "../settings/settings";
 
 export interface RemoteResourceReference {

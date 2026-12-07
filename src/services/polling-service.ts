@@ -109,7 +109,6 @@ export class PollingService {
       );
 
       if (latestSha !== this.currentHeadSha) {
-        const prevHeadSha = this.currentHeadSha;
         this.currentHeadSha = latestSha;
 
         // Fetch commit details to identify changes

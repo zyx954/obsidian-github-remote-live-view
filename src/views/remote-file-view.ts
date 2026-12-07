@@ -139,7 +139,7 @@ export class RemoteFileView extends ItemView {
       this.pendingScrollTop = container.scrollTop;
     }
     container.empty();
-    container.createEl("div", { text: "Loading remote file...", cls: "loading-text" });
+    container.createDiv({ text: "Loading remote file...", cls: "loading-text" });
 
     try {
       if (!sha) {
@@ -173,7 +173,7 @@ export class RemoteFileView extends ItemView {
         mode: this.viewMode
       };
 
-      this.checkLocalComparison();
+      void this.checkLocalComparison();
       await this.renderAll();
       await this.maybeRestoreDraft();
     } catch (err) {
@@ -400,7 +400,7 @@ export class RemoteFileView extends ItemView {
       const cmpBtn = actions.createEl("button", { text: "Compare with local" });
       cmpBtn.addEventListener("click", () => {
         this.viewMode = "local-diff";
-        this.renderAll();
+        void this.renderAll();
       });
     }
 
@@ -411,7 +411,7 @@ export class RemoteFileView extends ItemView {
           const file = this.app.vault.getAbstractFileByPath(this.localMappedPath);
           if (file instanceof TFile) {
             const leaf = this.app.workspace.getLeaf('tab');
-            leaf.openFile(file);
+            void leaf.openFile(file);
           }
         }
       });
@@ -421,7 +421,7 @@ export class RemoteFileView extends ItemView {
       const copyLocBtn = actions.createEl("button", { text: "Copy local path" });
       copyLocBtn.addEventListener("click", () => {
         if (this.localMappedPath) {
-          copyTextToClipboard(this.localMappedPath);
+          void copyTextToClipboard(this.localMappedPath);
           new Notice("Local path copied.");
         }
       });
@@ -587,7 +587,7 @@ export class RemoteFileView extends ItemView {
             try {
               await copyTextToClipboard(text);
               new Notice("Remote path copied.");
-            } catch (err) {
+            } catch {
               new Notice("Copy failed.");
             }
           })
@@ -622,7 +622,7 @@ export class RemoteFileView extends ItemView {
               try {
                 await copyTextToClipboard(text);
                 new Notice(`Remote path with line range copied: #L${startLine}${startLine !== endLine ? `-L${endLine}` : ""}`);
-              } catch (err) {
+              } catch {
                 new Notice("Copy failed.");
               }
             } else {
@@ -632,7 +632,7 @@ export class RemoteFileView extends ItemView {
                 try {
                   await copyTextToClipboard(text);
                   new Notice(`Remote path with line range copied: #L${lines.startLine}${lines.startLine !== lines.endLine ? `-L${lines.endLine}` : ""}`);
-                } catch (err) {
+                } catch {
                   new Notice("Copy failed.");
                 }
               } else {
@@ -640,7 +640,7 @@ export class RemoteFileView extends ItemView {
                 try {
                   await copyTextToClipboard(text);
                   new Notice("Could not determine source lines. Copied the file path instead.");
-                } catch (err) {
+                } catch {
                   new Notice("Copy failed.");
                 }
               }
@@ -890,7 +890,7 @@ export class RemoteFileView extends ItemView {
           if (response.status >= 200 && response.status < 300) {
             const data = response.json;
             if (data && data.sha) {
-              this.plugin.openRemoteFile(
+              void this.plugin.openRemoteFile(
                 this.state.owner,
                 this.state.repo,
                 this.state.branch,
@@ -1059,7 +1059,7 @@ export class RemoteFileView extends ItemView {
     if (this.localMappedPath && file instanceof TFile && file.path === this.localMappedPath) {
       if (this.debounceTimer) clearTimeout(this.debounceTimer);
       this.debounceTimer = setTimeout(() => {
-        this.checkLocalComparison();
+        void this.checkLocalComparison();
       }, 500);
     }
   }
@@ -1203,7 +1203,7 @@ export class RemoteFileView extends ItemView {
         this.state!.sha = result.blobSha;
         this.latestSha = result.blobSha;
 
-        this.plugin.pollingService.triggerRefresh();
+        void this.plugin.pollingService.triggerRefresh();
 
         this.viewMode = this.plugin.settings.defaultMode;
         await this.renderAll();
@@ -1214,7 +1214,7 @@ export class RemoteFileView extends ItemView {
         this.handleCommitError(status, err);
       } finally {
         if (this.editSession) {
-          this.editSession!.isSubmitting = false;
+          this.editSession.isSubmitting = false;
         }
       }
     });

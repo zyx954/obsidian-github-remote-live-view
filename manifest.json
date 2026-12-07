@@ -1,7 +1,7 @@
 {
   "id": "github-remote-live-view",
   "name": "GitHub Remote Live View",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "minAppVersion": "1.11.4",
   "description": "Browse GitHub repositories in a side panel with rendered Markdown, an outline, live polling for new commits, optional editing and committing, and mapping to local vault folders.",
   "author": "Marshall",

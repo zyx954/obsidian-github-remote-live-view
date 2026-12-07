@@ -410,7 +410,7 @@ export class RepositoryTreeView extends ItemView {
 
       row.addEventListener("click", () => {
         const rs = change.state;
-        this.plugin.openRemoteFile(
+        void this.plugin.openRemoteFile(
           rs.config.owner, rs.config.repo, rs.config.branch,
           change.path, ""
         );
@@ -548,7 +548,7 @@ export class RepositoryTreeView extends ItemView {
 
   /** Legacy compat: called by main.ts saveSettings */
   public refreshRepoList() {
-    this.loadAllRepositories();
+    void this.loadAllRepositories();
   }
 
   /** Backward compat for loadActiveRepository (used by clear-cache command) */
