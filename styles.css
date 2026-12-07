@@ -1,0 +1,1016 @@
+/* Styles for GitHub Remote Live View Community Plugin */
+
+/* ═══════ Compact remote tree, aligned with the customized File Explorer ═══════ */
+
+.remote-tree-container {
+  --remote-line-height: var(--ftc-line-height, 17px);
+  --remote-node-row-height: 22px;
+  --remote-font-size: var(--ftc-font-size, 14px);
+  --remote-leading-slot-width: 14px;
+  /* Keep hierarchy spacing under this plugin's control. Some File Explorer
+     themes expose --ftc-minimal-indent-size as a very small guide-only value. */
+  --remote-indent-size: 16px;
+  --remote-folder-color: var(--ftc-folder-color, #b7791f);
+  --remote-folder-open-color: var(--ftc-folder-open-color, #f2c14e);
+  --remote-folder-arrow-color: var(--ftc-folder-arrow-collapsed-color, #b7791f);
+  --remote-folder-arrow-open-color: var(--ftc-folder-arrow-open-color, #f2c14e);
+  --remote-markdown-color: var(--ftc-markdown-color, #5b8def);
+  --remote-other-file-color: var(--ftc-other-file-color, #8a8a8a);
+  --remote-indent-guide-color: var(--ftc-indent-guide-color, rgba(120, 120, 120, 0.3));
+  --remote-indent-guide-hover-color: var(--ftc-indent-guide-hover-color, rgba(20, 184, 166, 0.55));
+  --remote-indent-guide-active-color: var(--ftc-indent-guide-active-color, rgba(13, 148, 136, 0.75));
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ═══════ Toolbar: compact search + actions ═══════ */
+
+.remote-tree-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 6px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  flex-shrink: 0;
+}
+
+.remote-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.remote-search-input {
+  width: 100%;
+  min-width: 0;
+  padding: 4px 44px 4px 8px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--button-radius);
+  outline: none;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font-size: var(--font-ui-small);
+}
+
+.remote-search-input:focus {
+  border-color: var(--interactive-accent);
+}
+
+.remote-search-input::placeholder {
+  color: var(--text-faint);
+}
+
+.remote-search-mode-toggle,
+.remote-search-clear,
+.remote-toolbar-btn {
+  appearance: none;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.remote-search-mode-toggle,
+.remote-search-clear {
+  position: absolute;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  padding: 2px;
+  transform: translateY(-50%);
+}
+
+.remote-search-mode-toggle {
+  right: 22px;
+}
+
+.remote-search-clear {
+  right: 2px;
+}
+
+.remote-search-mode-toggle:hover,
+.remote-search-clear:hover,
+.remote-toolbar-btn:hover {
+  color: var(--text-normal);
+  background: var(--background-modifier-hover);
+}
+
+.remote-search-mode-toggle svg,
+.remote-search-clear svg,
+.remote-toolbar-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.remote-search-mode-toggle.is-loading svg {
+  animation: remote-tree-spin 0.8s linear infinite;
+}
+
+.remote-toolbar-btn {
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+  border-radius: var(--button-radius);
+  flex-shrink: 0;
+}
+
+@keyframes remote-tree-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ═══════ Recent changes ═══════ */
+
+.remote-recent-changes {
+  flex-shrink: 0;
+}
+
+.remote-recent-header {
+  display: flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 1px 6px;
+  cursor: pointer;
+  font-size: var(--font-ui-small);
+  font-weight: 500;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.remote-recent-header:hover,
+.remote-recent-row:hover {
+  background: var(--background-modifier-hover);
+}
+
+.remote-recent-chevron {
+  width: var(--remote-leading-slot-width);
+  min-width: var(--remote-leading-slot-width);
+  height: var(--remote-line-height);
+  transition: transform 0.15s ease;
+}
+
+.remote-recent-chevron.is-collapsed {
+  transform: rotate(-90deg);
+}
+
+.remote-recent-body {
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.remote-recent-row {
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr) !important;
+  align-items: center !important;
+  min-height: var(--remote-line-height);
+  padding: 0 8px 0 18px;
+  cursor: pointer;
+  font-size: var(--remote-font-size);
+  gap: 6px;
+}
+
+.remote-recent-row .tree-item-inner {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ═══════ Repository sections ═══════ */
+
+.remote-tree-area {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.remote-repo-section {
+  margin: 0;
+}
+
+.remote-repo-header {
+  display: flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 1px 6px;
+  cursor: pointer;
+  font-weight: var(--font-semibold);
+  font-size: var(--font-ui-small);
+  color: var(--text-normal);
+  border-bottom: 1px solid var(--background-modifier-border);
+  gap: 3px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--background-secondary);
+}
+
+.remote-repo-header:hover {
+  background: var(--background-modifier-hover);
+}
+
+.remote-repo-header .collapse-icon {
+  width: var(--remote-leading-slot-width);
+  min-width: var(--remote-leading-slot-width);
+  transition: transform 0.15s ease;
+}
+
+.remote-repo-header .collapse-icon.is-collapsed {
+  transform: rotate(-90deg);
+}
+
+.remote-repo-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.remote-repo-branch {
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.72em;
+  color: var(--text-faint);
+  padding: 0 4px;
+  background: var(--background-modifier-form-field);
+  border-radius: var(--radius-s);
+  white-space: nowrap;
+}
+
+.remote-repo-status {
+  font-size: 0.85em;
+  margin-left: 2px;
+}
+
+.remote-repo-status.warning {
+  color: var(--text-warning);
+}
+
+.remote-repo-status.error {
+  color: var(--text-error);
+}
+
+.remote-repo-tree-body {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+  border-left: 0 !important;
+}
+
+/* ═══════ Tree nodes: one leading slot, compact rows, visible guides ═══════ */
+
+.remote-tree-item > .remote-node-row {
+  display: grid !important;
+  grid-template-columns: auto var(--remote-leading-slot-width) minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  column-gap: 0 !important;
+  grid-template-rows: var(--remote-node-row-height) !important;
+  min-height: var(--remote-node-row-height) !important;
+  height: var(--remote-node-row-height) !important;
+  line-height: normal !important;
+  padding: 0 6px 0 0 !important;
+  box-sizing: border-box !important;
+}
+
+.remote-node-leading {
+  grid-column: 2;
+  grid-row: 1;
+  width: var(--remote-leading-slot-width) !important;
+  min-width: var(--remote-leading-slot-width) !important;
+  height: 100% !important;
+  margin: 0 !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  line-height: 1 !important;
+  box-sizing: border-box;
+}
+
+.remote-node-name {
+  grid-column: 3;
+  grid-row: 1;
+  min-width: 0;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--remote-font-size) !important;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  line-height: 1.2 !important;
+  box-sizing: border-box;
+}
+
+.remote-node-badge {
+  font-size: 0.62em;
+  font-weight: 700;
+  padding: 0 3px;
+  border-radius: 3px;
+  margin-left: 4px;
+  text-transform: uppercase;
+  line-height: 1.45;
+  flex-shrink: 0;
+}
+
+.remote-node-row > .remote-node-badge {
+  grid-column: 4;
+  grid-row: 1;
+}
+
+.remote-recent-row > .remote-node-badge {
+  grid-column: 1;
+  grid-row: 1;
+  margin-left: 0;
+}
+
+.remote-tree-item > .tree-item-children {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+  border: 0 !important;
+}
+
+.remote-node-indents {
+  grid-column: 1;
+  display: inline-flex;
+  align-self: stretch;
+  height: 100%;
+  pointer-events: none;
+}
+
+.remote-node-indent-guide {
+  width: var(--remote-indent-size);
+  min-width: var(--remote-indent-size);
+  height: 100%;
+  border-right: 1px solid var(--remote-indent-guide-color);
+  box-sizing: border-box;
+}
+
+.remote-node-row:hover .remote-node-indent-guide {
+  border-right-color: var(--remote-indent-guide-hover-color);
+}
+
+.remote-node-row.is-active .remote-node-indent-guide {
+  border-right-color: var(--remote-indent-guide-active-color);
+}
+
+.remote-node-folder > .remote-node-row .remote-node-name {
+  color: var(--remote-folder-color) !important;
+}
+
+.remote-node-folder > .remote-node-row.is-expanded .remote-node-name {
+  color: var(--remote-folder-open-color) !important;
+}
+
+.remote-node-folder > .remote-node-row .nav-folder-collapse-indicator,
+.remote-node-folder > .remote-node-row .nav-folder-collapse-indicator svg {
+  color: var(--remote-folder-arrow-open-color) !important;
+  stroke: var(--remote-folder-arrow-open-color) !important;
+  transition: transform 0.15s ease;
+}
+
+.remote-node-folder > .remote-node-row .nav-folder-collapse-indicator.is-collapsed,
+.remote-node-folder > .remote-node-row .nav-folder-collapse-indicator.is-collapsed svg {
+  color: var(--remote-folder-arrow-color) !important;
+  stroke: var(--remote-folder-arrow-color) !important;
+}
+
+.remote-node-folder > .remote-node-row .nav-folder-collapse-indicator.is-collapsed {
+  transform: rotate(-90deg);
+}
+
+.remote-node-markdown > .remote-node-row .remote-node-name,
+.remote-node-markdown > .remote-node-row .remote-file-marker {
+  color: var(--remote-markdown-color) !important;
+}
+
+.remote-node-other > .remote-node-row .remote-file-marker {
+  color: var(--remote-other-file-color) !important;
+}
+
+.remote-file-marker {
+  font-size: 0.72em;
+  opacity: 1;
+  transform: translateY(-1px);
+}
+
+.badge-m {
+  color: var(--text-accent);
+  border: 1px solid var(--text-accent);
+}
+
+.badge-a {
+  color: var(--text-success);
+  border: 1px solid var(--text-success);
+}
+
+.badge-d {
+  color: var(--text-error);
+  border: 1px solid var(--text-error);
+  text-decoration: line-through;
+}
+
+.remote-tree-item mark {
+  background: var(--text-highlight-bg);
+  color: inherit;
+  padding: 0;
+  border-radius: 2px;
+}
+
+.remote-loading-msg,
+.remote-error-msg,
+.remote-empty-state {
+  padding: 8px 12px;
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.remote-error-msg {
+  color: var(--text-error);
+}
+
+/* ═══════ Remote File View Styling ═══════ */
+
+.remote-file-header {
+  padding: 12px 20px;
+  background-color: var(--background-secondary-alt);
+  border-bottom: 1px solid var(--background-modifier-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.remote-file-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.remote-file-path-title {
+  font-size: 1.2em;
+  font-weight: bold;
+  color: var(--text-normal);
+  word-break: break-all;
+}
+
+.remote-file-commit-info {
+  font-size: 0.85em;
+  color: var(--text-muted);
+}
+
+.remote-file-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.remote-file-view-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.remote-file-header {
+  flex: 0 0 auto;
+}
+
+.remote-file-content-container {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 24px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+/* Preserve the ability to scroll the final heading toward the top without
+   consuming the visible content height. */
+.remote-file-content-container::after {
+  content: "";
+  display: block;
+  height: 70vh;
+  pointer-events: none;
+}
+
+/* MarkdownRenderer uses Obsidian's preview classes, which can inherit the
+   vault's readable-line-width cap. The remote view already owns its outer
+   padding, so keep the rendered document aligned to and as wide as this pane. */
+.remote-file-content-container > .markdown-preview-view {
+  --file-line-width: 100%;
+  --file-margins: 0;
+  width: 100% !important;
+  max-width: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.remote-file-content-container > .markdown-preview-view > .markdown-preview-sizer,
+.remote-file-content-container > .markdown-preview-view .markdown-preview-section {
+  width: 100% !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+}
+
+.remote-banner-notification {
+  padding: 10px 16px;
+  margin-bottom: 12px;
+  border-radius: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9em;
+}
+
+.remote-banner-notification.info {
+  background-color: var(--background-message);
+  border: 1px solid var(--text-accent);
+}
+
+.remote-banner-notification.warn {
+  background-color: rgba(224, 86, 36, 0.1);
+  border: 1px solid var(--text-error);
+}
+
+.remote-banner-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.remote-banner-btn {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.85em;
+  cursor: pointer;
+}
+
+.remote-raw-textarea {
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-monospace);
+  font-size: 0.9em;
+  line-height: 1.5;
+  background-color: var(--background-primary);
+  color: var(--text-normal);
+  border: none;
+  resize: none;
+}
+
+/* ═══════ Remote Outline View Styling ═══════ */
+
+.remote-outline-container {
+  --remote-outline-indent-size: 12px;
+  --remote-outline-leading-slot-width: 16px;
+  --remote-outline-line-height: 22px;
+  --remote-outline-guide-color: var(--background-modifier-border);
+  --remote-outline-guide-hover-color: color-mix(in srgb, var(--interactive-accent) 55%, transparent);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overflow-x: hidden;
+  padding: 0;
+}
+
+.remote-outline-empty {
+  color: var(--text-muted);
+  text-align: center;
+  padding: 20px;
+  font-style: italic;
+  font-size: var(--font-ui-small);
+}
+
+.remote-outline-tree-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px 6px 8px;
+}
+
+.remote-outline-tree-container .tree-item-children {
+  margin-left: 0 !important;
+  border-left: 0 !important;
+  padding-left: 0 !important;
+}
+
+.remote-outline-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 6px 5px 10px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  flex-shrink: 0;
+}
+
+.remote-outline-context {
+  min-width: 0;
+  flex: 1;
+}
+
+.remote-outline-file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-normal);
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold);
+  line-height: 1.2;
+}
+
+.remote-outline-heading-count {
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  line-height: 1.2;
+}
+
+.remote-outline-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.remote-outline-action {
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+}
+
+.remote-outline-action svg {
+  width: 14px;
+  height: 14px;
+}
+
+.remote-outline-item-self {
+  display: grid !important;
+  grid-template-columns: auto var(--remote-outline-leading-slot-width) minmax(0, 1fr) !important;
+  grid-template-rows: var(--remote-outline-line-height) !important;
+  align-items: center !important;
+  min-height: var(--remote-outline-line-height) !important;
+  height: var(--remote-outline-line-height) !important;
+  line-height: normal !important;
+  padding: 0 4px 0 0 !important;
+  box-sizing: border-box !important;
+  cursor: pointer;
+  border-radius: var(--radius-s);
+  transition: background-color 0.15s ease, color 0.15s ease;
+  color: var(--text-muted);
+}
+
+.remote-outline-item-self:hover {
+  background-color: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.remote-outline-item-self.is-active {
+  background-color: color-mix(in srgb, var(--interactive-accent) 14%, transparent);
+  color: var(--text-normal);
+  box-shadow: inset 2px 0 0 var(--interactive-accent);
+}
+
+.remote-outline-item-self.is-active .remote-outline-item-inner {
+  color: var(--text-accent);
+  font-weight: var(--font-semibold);
+}
+
+.remote-outline-indents {
+  grid-column: 1;
+  grid-row: 1;
+  display: inline-flex;
+  align-self: stretch;
+  height: 100%;
+  pointer-events: none;
+}
+
+.remote-outline-indent-guide {
+  width: var(--remote-outline-indent-size);
+  min-width: var(--remote-outline-indent-size);
+  height: 100%;
+  border-right: 1px solid var(--remote-outline-guide-color);
+  box-sizing: border-box;
+}
+
+.remote-outline-item-self:hover .remote-outline-indent-guide,
+.remote-outline-item-self.is-active .remote-outline-indent-guide {
+  border-right-color: var(--remote-outline-guide-hover-color);
+}
+
+.remote-outline-item-inner {
+  grid-column: 3;
+  grid-row: 1;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 !important;
+  margin: 0 !important;
+  font-size: var(--font-ui-small);
+  line-height: 1.2 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+}
+
+.remote-outline-item-self[data-heading-level="1"] .remote-outline-item-inner,
+.remote-outline-item-self[data-heading-level="2"] .remote-outline-item-inner {
+  color: var(--text-normal);
+  font-weight: var(--font-medium);
+}
+
+.remote-outline-item-self[data-heading-level="5"] .remote-outline-item-inner,
+.remote-outline-item-self[data-heading-level="6"] .remote-outline-item-inner {
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+}
+
+.remote-outline-tree-container .collapse-icon {
+  grid-column: 2;
+  grid-row: 1;
+  width: var(--remote-outline-leading-slot-width);
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-faint);
+  transition: transform 0.15s ease;
+}
+
+.remote-outline-tree-container .collapse-icon:hover {
+  color: var(--text-normal);
+}
+
+.remote-outline-tree-container .collapse-icon svg {
+  width: 10px;
+  height: 10px;
+}
+
+.remote-outline-tree-item.is-collapsed > .tree-item-children {
+  display: none;
+}
+
+.remote-outline-tree-item.is-collapsed > .remote-outline-item-self > .collapse-icon {
+  transform: rotate(-90deg);
+}
+
+.remote-file-content-container .markdown-preview-view h1,
+.remote-file-content-container .markdown-preview-view h2,
+.remote-file-content-container .markdown-preview-view h3,
+.remote-file-content-container .markdown-preview-view h4,
+.remote-file-content-container .markdown-preview-view h5,
+.remote-file-content-container .markdown-preview-view h6 {
+  scroll-margin-top: 24px;
+}
+
+/* ---------- Utility and component classes (replace former inline styles) ---------- */
+
+.remote-is-hidden {
+  display: none !important;
+}
+
+.remote-is-invisible {
+  visibility: hidden;
+}
+
+.remote-is-deleted {
+  opacity: 0.6;
+}
+
+.remote-is-fetching,
+.remote-is-resolving {
+  cursor: wait !important;
+}
+
+/* Settings */
+.remote-repo-setting-item,
+.remote-mapping-setting-item {
+  border: 1px solid var(--background-modifier-border);
+  padding: 10px;
+  margin-bottom: 10px;
+  border-radius: 6px;
+}
+
+.remote-setting-note {
+  color: var(--text-muted);
+  font-size: 0.9em;
+  margin-top: 4px;
+}
+
+.remote-setting-warning {
+  color: var(--text-warning);
+  font-size: 0.9em;
+  margin-top: 4px;
+}
+
+.remote-setting-error {
+  color: var(--text-error);
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+.remote-setting-hint {
+  color: var(--text-muted);
+}
+
+/* Explorer empty state */
+.remote-empty-state-button {
+  display: block;
+  margin-top: 8px;
+  font-style: normal;
+}
+
+/* File header */
+.error-div {
+  color: var(--text-error);
+  padding: 20px;
+}
+
+.remote-file-meta-row.remote-is-start-aligned {
+  justify-content: flex-start;
+}
+
+.remote-file-title-container {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.remote-file-path-title.remote-is-dirty {
+  color: var(--text-accent);
+  font-weight: bold;
+}
+
+.local-comparison-badge {
+  display: inline-block;
+  font-size: 0.85em;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: bold;
+  background-color: transparent;
+  border: 1px solid var(--background-modifier-border);
+  color: var(--text-muted);
+}
+
+.local-comparison-badge.is-success {
+  border-color: var(--text-success);
+  color: var(--text-success);
+}
+
+.local-comparison-badge.is-warning {
+  border-color: var(--text-warning);
+  color: var(--text-warning);
+}
+
+.local-comparison-badge.is-error {
+  border-color: var(--text-error);
+  color: var(--text-error);
+}
+
+.remote-read-only-label {
+  color: var(--text-muted);
+  font-size: 0.9em;
+  margin-right: 10px;
+}
+
+/* Content */
+.remote-plain-text {
+  white-space: pre-wrap;
+  font-family: var(--font-monospace);
+  font-size: 0.9em;
+}
+
+.remote-line-flash {
+  transition: background-color 0.3s ease;
+}
+
+.remote-line-flash.is-flashing {
+  background-color: var(--text-highlight-bg);
+}
+
+/* Diff views */
+.remote-diff-summary {
+  margin-bottom: 10px;
+  padding: 5px 10px;
+  font-size: 0.9em;
+  background-color: var(--background-secondary);
+  border-radius: 4px;
+}
+
+.remote-diff-pre {
+  white-space: pre-wrap;
+  font-family: var(--font-monospace);
+  font-size: 0.9em;
+  padding: 10px;
+  background-color: var(--background-secondary-alt);
+  border-radius: 4px;
+  overflow: auto;
+  max-height: 500px;
+}
+
+.remote-diff-line {
+  padding-left: 5px;
+  background-color: transparent;
+}
+
+.remote-diff-line.is-added {
+  color: var(--text-success);
+}
+
+.remote-diff-line.is-removed {
+  color: var(--text-error);
+}
+
+.remote-diff-line.is-unchanged {
+  color: var(--text-muted);
+}
+
+.remote-diff-stats {
+  margin-top: 4px;
+  font-weight: bold;
+}
+
+/* Modals */
+.remote-modal-stats {
+  background-color: var(--background-secondary);
+  padding: 10px;
+  border-radius: 4px;
+  margin-bottom: 15px;
+}
+
+.remote-modal-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.remote-modal-buttons.has-top-margin {
+  margin-top: 20px;
+}
+
+.remote-modal-copy-buttons {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.remote-commit-meta {
+  font-size: 0.9em;
+  color: var(--text-muted);
+  margin-bottom: 15px;
+}
+
+.remote-commit-label {
+  font-weight: bold;
+}
+
+.remote-commit-field {
+  margin-bottom: 10px;
+}
+
+.remote-commit-field.is-last {
+  margin-bottom: 20px;
+}
+
+.remote-commit-input {
+  width: 100%;
+}
+
+.remote-commit-target {
+  font-size: 0.95em;
+  font-weight: bold;
+  color: var(--text-accent);
+  background-color: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 4px;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+}
+
+.remote-commit-guard {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.9em;
+  color: var(--text-warning);
+  margin-bottom: 16px;
+}
+
+.remote-commit-guard input {
+  margin-top: 2px;
+}

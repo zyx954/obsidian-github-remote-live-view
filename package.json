@@ -1,0 +1,31 @@
+{
+  "name": "github-remote-live-view",
+  "version": "1.2.1",
+  "description": "Browse GitHub repositories in a side panel with rendered Markdown, an outline, live polling for new commits, optional editing and committing, and mapping to local vault folders.",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc --noEmit && node esbuild.config.mjs production",
+    "test": "npx ts-node tests/github-client.test.ts && npx ts-node tests/repository-tree-model.test.ts && npx ts-node tests/local-comparison.test.ts && npx ts-node tests/outline-scroll-spy.test.ts"
+  },
+  "keywords": [
+    "obsidian",
+    "github",
+    "remote",
+    "repository"
+  ],
+  "author": "Marshall",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/diff": "^8.0.0",
+    "@types/node": "^20.0.0",
+    "esbuild": "0.19.11",
+    "obsidian": "^1.11.4",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.0.0"
+  },
+  "dependencies": {
+    "diff": "^9.0.0"
+  }
+}
