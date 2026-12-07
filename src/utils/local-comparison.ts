@@ -20,11 +20,11 @@ export async function compareLocalAndRemote(
       return "local-missing";
     }
 
-    if (!('extension' in file)) {
+    if (!(file instanceof TFile)) {
       return "unsupported"; // e.g. folder
     }
 
-    const tFile = file as TFile;
+    const tFile = file;
     const ext = tFile.extension.toLowerCase();
     const binaryExts = ["png", "jpg", "jpeg", "gif", "pdf", "zip", "tar", "gz", "exe", "dmg", "mp4", "mp3", "wav", "woff", "woff2", "ttf", "eot"];
     if (binaryExts.includes(ext)) {

@@ -13,9 +13,43 @@ export interface GitHubRecursiveTreeResult {
   truncated: boolean;
 }
 
+interface GitHubRefData {
+  object: { sha: string };
+}
+
+interface GitHubCommitData {
+  tree: { sha: string };
+}
+
+interface GitHubTreeData {
+  tree: GitHubTreeEntry[];
+  truncated?: boolean;
+}
+
+interface GitHubBlobData {
+  content: string;
+  encoding?: string;
+}
+
+interface GitHubContentsData {
+  sha: string;
+}
+
+interface GitHubCommitListItem {
+  commit?: {
+    author?: { date?: string };
+    committer?: { date?: string };
+  };
+}
+
+interface GitHubUpdateData {
+  commit: { sha: string };
+  content: { sha: string };
+}
+
 export class GitHubClient {
   private app: App;
-  private etagCache: Map<string, { etag: string; data: any }> = new Map();
+  private etagCache: Map<string, { etag: string; data: unknown }> = new Map();
 
   /** Upper bound for `etagCache`; the oldest entry is evicted once exceeded. */
   private static readonly ETAG_CACHE_LIMIT = 200;
@@ -25,7 +59,7 @@ export class GitHubClient {
   }
 
   /** LRU read: touching an entry moves it to the most-recently-used position. */
-  private getCached(url: string): { etag: string; data: any } | undefined {
+  private getCached(url: string): { etag: string; data: unknown } | undefined {
     const cached = this.etagCache.get(url);
     if (cached === undefined) return undefined;
     this.etagCache.delete(url);
@@ -34,7 +68,7 @@ export class GitHubClient {
   }
 
   /** LRU write with eviction, so long sessions cannot grow the cache unbounded. */
-  private setCached(url: string, etag: string, data: any) {
+  private setCached(url: string, etag: string, data: unknown) {
     if (this.etagCache.has(url)) {
       this.etagCache.delete(url);
     }
@@ -112,14 +146,14 @@ export class GitHubClient {
     const response = await this.request(url, "GET", headers);
 
     if (response.status === 304 && cached) {
-      return cached.data.object.sha;
+      return (cached.data as GitHubRefData).object.sha;
     }
 
     if (response.status !== 200) {
       throw new Error(`GitHub API returned status ${response.status}: ${JSON.stringify(response.json || response.text)}`);
     }
 
-    const data = response.json;
+    const data = response.json as GitHubRefData | null | undefined;
     if (!data || !data.object || !data.object.sha) {
       throw new Error("Invalid response from GitHub refs API");
     }
@@ -147,14 +181,14 @@ export class GitHubClient {
     const response = await this.request(url, "GET", headers);
 
     if (response.status === 304 && cached) {
-      return cached.data.tree.sha;
+      return (cached.data as GitHubCommitData).tree.sha;
     }
 
     if (response.status !== 200) {
       throw new Error(`GitHub API returned status ${response.status}: ${JSON.stringify(response.json || response.text)}`);
     }
 
-    const data = response.json;
+    const data = response.json as GitHubCommitData | null | undefined;
     if (!data || !data.tree || !data.tree.sha) {
       throw new Error("Invalid response from GitHub commits API");
     }
@@ -182,14 +216,14 @@ export class GitHubClient {
     const response = await this.request(url, "GET", headers);
 
     if (response.status === 304 && cached) {
-      return cached.data.tree;
+      return (cached.data as GitHubTreeData).tree;
     }
 
     if (response.status !== 200) {
       throw new Error(`GitHub API returned status ${response.status}: ${JSON.stringify(response.json || response.text)}`);
     }
 
-    const data = response.json;
+    const data = response.json as GitHubTreeData | null | undefined;
     if (!data || !Array.isArray(data.tree)) {
       throw new Error("Invalid response from GitHub trees API");
     }
@@ -199,7 +233,7 @@ export class GitHubClient {
       this.setCached(url, etag, data);
     }
 
-    return data.tree as GitHubTreeEntry[];
+    return data.tree;
   }
 
   /**
@@ -222,9 +256,10 @@ export class GitHubClient {
     const response = await this.request(url, "GET", headers);
 
     if (response.status === 304 && cached) {
+      const cachedTree = cached.data as GitHubTreeData;
       return {
-        entries: cached.data.tree as GitHubTreeEntry[],
-        truncated: cached.data.truncated === true
+        entries: cachedTree.tree,
+        truncated: cachedTree.truncated === true
       };
     }
 
@@ -232,7 +267,7 @@ export class GitHubClient {
       throw new Error(`GitHub API returned status ${response.status}: ${JSON.stringify(response.json || response.text)}`);
     }
 
-    const data = response.json;
+    const data = response.json as GitHubTreeData | null | undefined;
     if (!data || !Array.isArray(data.tree)) {
       throw new Error("Invalid response from GitHub recursive trees API");
     }
@@ -243,7 +278,7 @@ export class GitHubClient {
     }
 
     return {
-      entries: data.tree as GitHubTreeEntry[],
+      entries: data.tree,
       truncated: data.truncated === true
     };
   }
@@ -263,20 +298,20 @@ export class GitHubClient {
     const response = await this.request(url, "GET", headers);
 
     if (response.status === 304 && cached) {
-      return cached.data;
+      return cached.data as string;
     }
 
     if (response.status !== 200) {
       throw new Error(`GitHub API returned status ${response.status}: ${JSON.stringify(response.json || response.text)}`);
     }
 
-    const data = response.json;
+    const data = response.json as GitHubBlobData | null | undefined;
     if (!data || typeof data.content !== "string") {
       throw new Error("Invalid response from GitHub blobs API");
     }
 
     const encoding = data.encoding;
-    let content = "";
+    let content: string;
     if (encoding === "base64") {
       // Decode base64 to string handling UTF-8 correctly
       const base64Clean = data.content.replace(/\s/g, "");
@@ -335,7 +370,7 @@ export class GitHubClient {
       throw new Error(`GitHub API returned status ${response.status}: ${JSON.stringify(response.json || response.text)}`);
     }
     
-    const data = response.json;
+    const data = response.json as GitHubContentsData | null | undefined;
     if (!data || typeof data.sha !== "string") {
       throw new Error("Invalid response from GitHub contents API");
     }
@@ -353,9 +388,10 @@ export class GitHubClient {
     if (response.status !== 200) {
       throw new Error(`GitHub API returned status ${response.status} when fetching file commit time`);
     }
-    const data = response.json;
+    const data = response.json as unknown;
     if (Array.isArray(data) && data.length > 0) {
-      return data[0].commit?.author?.date || data[0].commit?.committer?.date || "";
+      const first = data[0] as GitHubCommitListItem;
+      return first.commit?.author?.date || first.commit?.committer?.date || "";
     }
     return "";
   }
@@ -388,7 +424,7 @@ export class GitHubClient {
       throw new Error(`GitHub API returned status ${response.status}: ${JSON.stringify(response.json || response.text)}`);
     }
     
-    const data = response.json;
+    const data = response.json as GitHubUpdateData | null | undefined;
     if (!data || !data.commit || !data.commit.sha || !data.content || !data.content.sha) {
       throw new Error("Invalid response from GitHub update contents API");
     }

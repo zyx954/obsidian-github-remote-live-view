@@ -1,10 +1,12 @@
 // Mock Obsidian module before importing our files
+class MockTFileBase {}
 const Module = require("module");
 const originalRequire = Module.prototype.require;
 Module.prototype.require = function (id: string) {
   if (id === "obsidian") {
     return {
-      Notice: class {}
+      Notice: class {},
+      TFile: MockTFileBase
     };
   }
   return originalRequire.apply(this, arguments);
@@ -44,10 +46,11 @@ const refSpace: RemoteResourceReference = { owner: "test", repo: "test", branch:
 assert.strictEqual(resolveRemoteToLocal(refSpace, mappings), "Docs/ün icode/tëst file.md");
 
 // Test local comparison logic
-class MockTFile {
+class MockTFile extends MockTFileBase {
   path: string;
   extension: string;
   constructor(path: string) {
+    super();
     this.path = path;
     this.extension = path.split('.').pop() || "";
   }

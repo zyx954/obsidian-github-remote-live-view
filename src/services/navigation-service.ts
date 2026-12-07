@@ -108,7 +108,9 @@ export class RemoteNavigationService {
       if (options.focusExplorer !== false) {
         // Uses an internal API; ignore failures if it changes.
         try {
-          (this.app as any).commands?.executeCommandById?.("file-explorer:reveal-active-file");
+          (this.app as unknown as {
+            commands?: { executeCommandById?: (id: string) => boolean };
+          }).commands?.executeCommandById?.("file-explorer:reveal-active-file");
         } catch (err) {
           console.error("Failed to reveal file in file explorer:", err);
         }

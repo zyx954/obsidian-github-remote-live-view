@@ -2,6 +2,7 @@ import { ItemView, WorkspaceLeaf, Menu, Notice, setIcon, debounce } from "obsidi
 import RemoteLiveViewPlugin from "../main";
 import { formatRemotePath, copyTextToClipboard, RemoteResourceReference } from "../utils/reference-utils";
 import { openPluginSettings } from "../utils/open-settings";
+import { asyncHandler } from "../utils/async-handler";
 import { RemoteFileView } from "./remote-file-view";
 import { RepositoryConfig } from "../settings/settings";
 import {
@@ -199,10 +200,10 @@ export class RepositoryTreeView extends ItemView {
       attr: { type: "button", "aria-label": "Refresh all repositories" }
     });
     setIcon(refreshBtn, "refresh-cw");
-    refreshBtn.addEventListener("click", async () => {
+    refreshBtn.addEventListener("click", asyncHandler(async () => {
       this.plugin.gitHubClient.clearCache();
       await this.loadAllRepositories();
-    });
+    }));
   }
 
   private updateSearchModeButton() {
@@ -391,11 +392,11 @@ export class RepositoryTreeView extends ItemView {
     const body = this.recentChangesEl.createDiv({ cls: "remote-recent-body" });
     body.toggleClass("remote-is-hidden", isCollapsed);
 
-    header.addEventListener("click", async () => {
+    header.addEventListener("click", asyncHandler(async () => {
       this.plugin.settings.recentChangesCollapsed = !this.plugin.settings.recentChangesCollapsed;
       await this.plugin.saveSettings();
       this.renderRecentChanges();
-    });
+    }));
 
     allChanges.forEach(change => {
       const row = body.createDiv({ cls: "remote-recent-row" });
@@ -583,7 +584,7 @@ export class RepositoryTreeView extends ItemView {
       });
     }
 
-    requestAnimationFrame(() => {
+    window.requestAnimationFrame(() => {
       if (!this.treeAreaEl) return;
       if (options.revealSelection) {
         const selected = this.treeAreaEl.querySelector(".is-selected");
@@ -775,7 +776,7 @@ export class RepositoryTreeView extends ItemView {
           this.renderNodeList(node.children, childrenEl, rs, childInsideMatchedScope, depth + 1);
         }
 
-        row.addEventListener("click", async (e) => {
+        row.addEventListener("click", asyncHandler(async (e) => {
           e.stopPropagation();
           this.lastSelectedNode = node;
           this.selectedRepoIndex = rs.configIndex;
@@ -807,7 +808,7 @@ export class RepositoryTreeView extends ItemView {
 
           // Re-render this section efficiently
           this.renderAllTrees();
-        });
+        }));
       } else {
         // File click
         row.addEventListener("click", (e) => {

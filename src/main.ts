@@ -479,16 +479,16 @@ export default class RemoteLiveViewPlugin extends Plugin {
         state.path
       );
     } catch (error) {
-      console.error("GitHub Remote Live View: failed to sync tree selection", error);
+      console.error("GitHub Repo Browser: failed to sync tree selection", error);
     }
   }
 
-  async onunload() {
+  onunload() {
     this.pollingService.destroy();
   }
 
   async loadSettings() {
-    this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+    this.settings = Object.assign({}, DEFAULT_SETTINGS, (await this.loadData()) as Partial<RemoteLiveViewSettings> | null);
     // Always own a fresh drafts map: DEFAULT_SETTINGS.drafts is a module-level
     // object and must never be mutated through a shared reference.
     this.settings.drafts = Object.assign({}, this.settings.drafts || {});

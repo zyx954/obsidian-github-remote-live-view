@@ -1,8 +1,8 @@
-import { App, PluginSettingTab, Setting, requestUrl, Notice } from "obsidian";
+import { App, ButtonComponent, PluginSettingTab, Setting, requestUrl, Notice } from "obsidian";
 import RemoteLiveViewPlugin from "../main";
 import { RepositoryConfig } from "./settings";
 
-function handleTestError(btn: any, status: number) {
+function handleTestError(btn: ButtonComponent, status: number) {
   if (status === 401) {
     btn.setButtonText("401 Unauthorized: the token is invalid, expired or malformed.");
   } else if (status === 403) {
@@ -22,7 +22,7 @@ export class RemoteLiveViewSettingTab extends PluginSettingTab {
     this.plugin = plugin;
   }
 
-  async display(): Promise<void> {
+  display(): void {
     const { containerEl } = this;
     containerEl.empty();
 
@@ -99,7 +99,7 @@ export class RemoteLiveViewSettingTab extends PluginSettingTab {
             const token = this.app.secretStorage ? (this.app.secretStorage.getSecret("github-remote-live-view-token") || "") : "";
             if (!token) {
               btn.setButtonText("Error: no token configured");
-              setTimeout(() => {
+              window.setTimeout(() => {
                 btn.setDisabled(false);
                 btn.setButtonText("Test connection");
               }, 4000);
@@ -109,7 +109,7 @@ export class RemoteLiveViewSettingTab extends PluginSettingTab {
             const repoConfig = this.plugin.settings.repositories[0];
             if (!repoConfig || !repoConfig.owner || !repoConfig.repo) {
               btn.setButtonText("Error: add a repository first");
-              setTimeout(() => {
+              window.setTimeout(() => {
                 btn.setDisabled(false);
                 btn.setButtonText("Test connection");
               }, 4000);
@@ -140,7 +140,7 @@ export class RemoteLiveViewSettingTab extends PluginSettingTab {
               return;
             }
 
-            const headSha = refRes.json?.object?.sha;
+            const headSha = (refRes.json as { object?: { sha?: string } } | null | undefined)?.object?.sha;
             if (!headSha) {
               btn.setButtonText("Error: branch HEAD not found");
               return;
@@ -162,10 +162,10 @@ export class RemoteLiveViewSettingTab extends PluginSettingTab {
             btn.setButtonText(`Connected | ${repoConfig.owner}/${repoConfig.repo} | ${repoConfig.branch} (HEAD: ${shortSha}) | Rate limit remaining: ${remaining}`);
           } catch (err) {
             console.error("Test connection exception:", err);
-            btn.setButtonText("Connection error: " + (err as any).message);
+            btn.setButtonText("Connection error: " + String((err as { message?: unknown }).message));
           }
 
-          setTimeout(() => {
+          window.setTimeout(() => {
             btn.setDisabled(false);
             btn.setButtonText("Test connection");
           }, 6000);

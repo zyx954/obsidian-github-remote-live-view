@@ -393,7 +393,7 @@ export function getReadModeSelectedLines(
       let minStart = Infinity;
       let maxEnd = -Infinity;
 
-      const walker = document.createTreeWalker(renderEl, NodeFilter.SHOW_ELEMENT);
+      const walker = renderEl.ownerDocument.createTreeWalker(renderEl, NodeFilter.SHOW_ELEMENT);
       let node = walker.currentNode as HTMLElement;
       while (node) {
         if (node.hasAttribute("data-source-line-start")) {

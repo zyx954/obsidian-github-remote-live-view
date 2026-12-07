@@ -1,7 +1,8 @@
-import { ItemView, WorkspaceLeaf, MarkdownRenderer, Component, Menu, Notice, Modal, TextComponent, TextAreaComponent, ButtonComponent, App, TFile, requestUrl } from "obsidian";
+import { ItemView, WorkspaceLeaf, MarkdownRenderer, Component, Menu, Notice, Modal, TextComponent, TextAreaComponent, ButtonComponent, App, TFile, requestUrl, TAbstractFile, EventRef, ViewStateResult } from "obsidian";
 import RemoteLiveViewPlugin from "../main";
 import { formatRemotePath, formatRemotePathWithLines, getLineRange, copyTextToClipboard, annotateSourceLines, getReadModeSelectedLines, RemoteResourceReference } from "../utils/reference-utils";
 import { openPluginSettings } from "../utils/open-settings";
+import { asyncHandler } from "../utils/async-handler";
 import * as Diff from "diff";
 import { LocalComparisonStatus, compareLocalAndRemote } from "../utils/local-comparison";
 import { StoredDraft, draftKey } from "../settings/settings";
@@ -54,7 +55,7 @@ export class RemoteFileView extends ItemView {
   public localComparisonStatus: LocalComparisonStatus = "checking";
   public localMappedPath: string | null = null;
   public localContentCache: string | null = null;
-  private boundVaultModifyHandler: any;
+  private vaultEventRefs: EventRef[] = [];
 
   constructor(leaf: WorkspaceLeaf, plugin: RemoteLiveViewPlugin) {
     super(leaf);
@@ -80,8 +81,9 @@ export class RemoteFileView extends ItemView {
     return "file-text";
   }
 
-  async setState(state: any, result: any): Promise<void> {
-    await super.setState(state, result);
+  async setState(rawState: unknown, result: ViewStateResult): Promise<void> {
+    await super.setState(rawState, result);
+    const state = rawState as (Partial<RemoteFileViewState> & { viewMode?: string }) | null | undefined;
     if (state && state.owner && state.repo && state.branch && state.path) {
       const isSameFile = this.state && 
         this.state.owner === state.owner && 
@@ -182,7 +184,7 @@ export class RemoteFileView extends ItemView {
       container.empty();
       const errDiv = container.createDiv({ cls: "error-div" });
       errDiv.createEl("h3", { text: "Failed to load file contents" });
-      errDiv.createEl("p", { text: (err as any).message || String(err) });
+      errDiv.createEl("p", { text: (err as { message?: string }).message || String(err) });
     }
   }
 
@@ -244,14 +246,14 @@ export class RemoteFileView extends ItemView {
       const actions = newBanner.createDiv({ cls: "remote-banner-actions" });
       
       const refreshBtn = actions.createEl("button", { cls: "remote-banner-btn", text: "Refresh" });
-      refreshBtn.addEventListener("click", async () => {
+      refreshBtn.addEventListener("click", asyncHandler(async () => {
         if (this.editSession?.isDirty) {
           const discard = await this.promptDiscardChanges();
           if (!discard) return;
         }
         this.state!.sha = this.latestSha;
         await this.loadFileContent();
-      });
+      }));
 
       const ignoreBtn = actions.createEl("button", { cls: "remote-banner-btn", text: "Ignore" });
       ignoreBtn.addEventListener("click", () => {
@@ -367,7 +369,7 @@ export class RemoteFileView extends ItemView {
     // Add Comparison Badge
     const badgeEl = titleContainer.createDiv({ cls: "local-comparison-badge" });
 
-    let badgeText = "";
+    let badgeText: string;
     let badgeTone = "muted";
 
     if (this.localComparisonStatus === "checking") {
@@ -450,21 +452,21 @@ export class RemoteFileView extends ItemView {
         diffBtn.addClass("mod-cta");
       }
 
-      editBtn.addEventListener("click", async () => {
+      editBtn.addEventListener("click", asyncHandler(async () => {
         this.viewMode = "edit";
         await this.renderAll();
-      });
+      }));
 
-      diffBtn.addEventListener("click", async () => {
+      diffBtn.addEventListener("click", asyncHandler(async () => {
         this.viewMode = "diff";
         await this.renderAll();
-      });
+      }));
 
       commitBtn.addEventListener("click", () => {
         this.openCommitModal();
       });
 
-      cancelBtn.addEventListener("click", async () => {
+      cancelBtn.addEventListener("click", asyncHandler(async () => {
         if (this.editSession?.isDirty) {
           const discard = await this.promptDiscardChanges();
           if (!discard) return;
@@ -475,13 +477,13 @@ export class RemoteFileView extends ItemView {
         }
         this.viewMode = this.plugin.settings.defaultMode;
         await this.renderAll();
-      });
+      }));
     } else if (this.viewMode === "local-diff") {
       const cancelCmpBtn = actions.createEl("button", { text: "Close comparison" });
-      cancelCmpBtn.addEventListener("click", async () => {
+      cancelCmpBtn.addEventListener("click", asyncHandler(async () => {
         this.viewMode = this.plugin.settings.defaultMode;
         await this.renderAll();
-      });
+      }));
     } else {
       const readBtn = actions.createEl("button", { text: "Reading view" });
       const srcBtn = actions.createEl("button", { text: "Source view" });
@@ -492,19 +494,19 @@ export class RemoteFileView extends ItemView {
         srcBtn.addClass("mod-cta");
       }
 
-      readBtn.addEventListener("click", async () => {
+      readBtn.addEventListener("click", asyncHandler(async () => {
         this.viewMode = "reading";
         await this.renderAll();
-      });
+      }));
 
-      srcBtn.addEventListener("click", async () => {
+      srcBtn.addEventListener("click", asyncHandler(async () => {
         this.viewMode = "source";
         await this.renderAll();
-      });
+      }));
 
       if (isReadWrite && !isBinary) {
         const editBtn = actions.createEl("button", { text: "Edit" });
-        editBtn.addEventListener("click", async () => {
+        editBtn.addEventListener("click", asyncHandler(async () => {
           const sizeMB = new TextEncoder().encode(this.content).length / (1024 * 1024);
           const blockMB = this.plugin.settings.largeFileBlock;
           const warnMB = this.plugin.settings.largeFileConfirm;
@@ -520,12 +522,12 @@ export class RemoteFileView extends ItemView {
             this.editSession.mode = "edit";
           }
           await this.renderAll();
-        });
+        }));
       }
     }
 
     const refreshBtn = actions.createEl("button", { text: "Refresh" });
-    refreshBtn.addEventListener("click", async () => {
+    refreshBtn.addEventListener("click", asyncHandler(async () => {
       if (this.editSession?.isDirty) {
         const discard = await this.promptDiscardChanges();
         if (!discard) return;
@@ -543,7 +545,7 @@ export class RemoteFileView extends ItemView {
         console.error("Failed to fetch latest file SHA on manual refresh:", err);
       }
       await this.loadFileContent();
-    });
+    }));
 
     const ghBtn = actions.createEl("button", { text: "Open on GitHub" });
     ghBtn.addEventListener("click", () => {
@@ -833,10 +835,10 @@ export class RemoteFileView extends ItemView {
         // Dynamic temporary highlight transitions
         targetEl.addClass("remote-line-flash", "is-flashing");
 
-        setTimeout(() => {
+        window.setTimeout(() => {
           if (targetEl) {
             targetEl.removeClass("is-flashing");
-            setTimeout(() => {
+            window.setTimeout(() => {
               if (targetEl) {
                 targetEl.removeClass("remote-line-flash");
               }
@@ -860,7 +862,7 @@ export class RemoteFileView extends ItemView {
         return;
       }
 
-      link.addEventListener("click", async (e) => {
+      link.addEventListener("click", asyncHandler(async (e) => {
         e.preventDefault();
         e.stopPropagation();
 
@@ -888,7 +890,7 @@ export class RemoteFileView extends ItemView {
           });
 
           if (response.status >= 200 && response.status < 300) {
-            const data = response.json;
+            const data = response.json as { sha?: string } | null | undefined;
             if (data && data.sha) {
               void this.plugin.openRemoteFile(
                 this.state.owner,
@@ -906,14 +908,14 @@ export class RemoteFileView extends ItemView {
         } finally {
           link.removeClass("remote-is-resolving");
         }
-      });
+      }));
     });
   }
 
   private resolveRelativeImages(parentEl: HTMLElement) {
     if (!this.state) return;
     const imgs = parentEl.querySelectorAll("img");
-    imgs.forEach(async (el: Element) => {
+    imgs.forEach(asyncHandler(async (el: Element) => {
       const img = el as HTMLImageElement;
       const src = img.getAttribute("src");
       if (!src) return;
@@ -945,7 +947,7 @@ export class RemoteFileView extends ItemView {
         });
 
         if (response.status >= 200 && response.status < 300) {
-          const data = response.json;
+          const data = response.json as { sha?: string } | null | undefined;
           if (data && data.sha) {
             // Now fetch actual content base64 using Blobs API
             const base64Content = await this.plugin.gitHubClient.getBlobContent(
@@ -960,7 +962,7 @@ export class RemoteFileView extends ItemView {
       } catch (err) {
         console.error("Failed to load image:", resolvedPath, err);
       }
-    });
+    }));
   }
 
   private resolveRelativePath(currentPath: string, relativePath: string): string {
@@ -987,18 +989,21 @@ export class RemoteFileView extends ItemView {
 
   async onOpen() {
     window.addEventListener("beforeunload", this.handleBeforeUnload);
-    this.boundVaultModifyHandler = this.onVaultModify.bind(this);
-    this.app.vault.on("modify", this.boundVaultModifyHandler);
-    this.app.vault.on("rename", this.boundVaultModifyHandler);
-    this.app.vault.on("delete", this.boundVaultModifyHandler);
+    const handler = (file: TAbstractFile) => this.onVaultModify(file);
+    this.vaultEventRefs = [
+      this.app.vault.on("modify", handler),
+      this.app.vault.on("rename", handler),
+      this.app.vault.on("delete", handler),
+    ];
   }
 
   async onClose() {
     this.loadRequestId++;
     window.removeEventListener("beforeunload", this.handleBeforeUnload);
-    this.app.vault.off("modify", this.boundVaultModifyHandler);
-    this.app.vault.off("rename", this.boundVaultModifyHandler);
-    this.app.vault.off("delete", this.boundVaultModifyHandler);
+    for (const ref of this.vaultEventRefs) {
+      this.app.vault.offref(ref);
+    }
+    this.vaultEventRefs = [];
     this.component.unload();
     await this.persistDraftIfDirty();
   }
@@ -1053,12 +1058,12 @@ export class RemoteFileView extends ItemView {
     await this.renderAll();
   }
 
-  private debounceTimer: any = null;
+  private debounceTimer: number | null = null;
   private pendingScrollTop: number | null = null;
-  private onVaultModify(file: any) {
+  private onVaultModify(file: TAbstractFile) {
     if (this.localMappedPath && file instanceof TFile && file.path === this.localMappedPath) {
-      if (this.debounceTimer) clearTimeout(this.debounceTimer);
-      this.debounceTimer = setTimeout(() => {
+      if (this.debounceTimer) window.clearTimeout(this.debounceTimer);
+      this.debounceTimer = window.setTimeout(() => {
         void this.checkLocalComparison();
       }, 500);
     }
@@ -1067,8 +1072,9 @@ export class RemoteFileView extends ItemView {
   private handleBeforeUnload = (e: BeforeUnloadEvent) => {
     if (this.editSession?.isDirty) {
       e.preventDefault();
-      e.returnValue = "You have unsaved remote edit changes. Are you sure you want to exit?";
-      return e.returnValue;
+      const message = "You have unsaved remote edit changes. Are you sure you want to exit?";
+      e.returnValue = message;
+      return message;
     }
   };
 
@@ -1152,7 +1158,7 @@ export class RemoteFileView extends ItemView {
 
   public openCommitModal() {
     if (!this.editSession || !this.state) return;
-    const modal = new CommitConfirmModal(this.app, this.state, async (title, extDesc) => {
+    const modal = new CommitConfirmModal(this.app, this.state, asyncHandler(async (title, extDesc) => {
       this.editSession!.isSubmitting = true;
       new Notice("Committing to GitHub...");
 
@@ -1210,14 +1216,14 @@ export class RemoteFileView extends ItemView {
 
       } catch (err) {
         console.error("Commit failed:", err);
-        const status = (err as any).status;
+        const status = (err as { status?: number }).status;
         this.handleCommitError(status, err);
       } finally {
         if (this.editSession) {
           this.editSession.isSubmitting = false;
         }
       }
-    });
+    }));
     modal.open();
   }
 
@@ -1233,19 +1239,19 @@ export class RemoteFileView extends ItemView {
       draftContent,
       latestRemoteContent,
       latestRemoteSha,
-      async (action) => {
+      asyncHandler(async (action) => {
         if (action === "reload") {
           this.state!.sha = latestRemoteSha;
           await this.loadFileContent();
         } else if (action === "keep") {
           new Notice("Your draft is kept. Choose how to continue.");
         }
-      }
+      })
     );
     modal.open();
   }
 
-  private handleCommitError(status: number, err: any) {
+  private handleCommitError(status: number | undefined, err: unknown) {
     if (status === 401) {
       new Notice("Commit failed: the token is invalid, expired or not saved. (401 Unauthorized)");
     } else if (status === 403) {
@@ -1257,7 +1263,7 @@ export class RemoteFileView extends ItemView {
     } else if (status === 422) {
       new Notice("Commit failed: the commit was rejected by validation or branch protection rules. (422 Validation Failed)");
     } else {
-      new Notice(`Commit failed: ${err.message || String(err)}`);
+      new Notice(`Commit failed: ${(err as { message?: string }).message || String(err)}`);
     }
   }
 }

@@ -138,7 +138,7 @@ async function testRemoteFileStateLoadsInBackground() {
       branch: "main",
       path: "notes/example.md",
       sha: ""
-    }, {}).then(() => true),
+    }, { history: false }).then(() => true),
     new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 50))
   ]);
 

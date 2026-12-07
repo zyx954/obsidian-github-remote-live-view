@@ -1,4 +1,4 @@
-# GitHub Remote Live View
+# GitHub Repo Browser
 
 Browse a GitHub repository inside your vault without cloning it: rendered Markdown, an outline, a file tree, live updates when new commits land, and optional editing with commits straight to GitHub.
 
@@ -19,7 +19,7 @@ Browse a GitHub repository inside your vault without cloning it: rendered Markdo
 ## Getting started
 
 1. Run **Open remote repository explorer** from the Command palette.
-2. The first time, the panel is empty. Select **Add a repository** (or go to **Settings → GitHub Remote Live View**) and enter the owner, repository name and branch.
+2. The first time, the panel is empty. Select **Add a repository** (or go to **Settings → GitHub Repo Browser**) and enter the owner, repository name and branch.
 3. For private repositories, or to raise the GitHub rate limit, add a token (see [Token](#token)).
 4. Click a file in the tree to open it.
 
@@ -68,7 +68,7 @@ Public repositories can be browsed without a token, within GitHub's unauthentica
 ### From the community plugin directory
 
 1. Open **Settings → Community plugins** and turn off restricted mode if needed.
-2. Select **Browse**, search for "GitHub Remote Live View" and install it.
+2. Select **Browse**, search for "GitHub Repo Browser" and install it.
 3. Enable the plugin.
 
 ### Manual installation

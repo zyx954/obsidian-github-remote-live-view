@@ -6,10 +6,12 @@ import { App, Notice } from "obsidian";
  */
 export function openPluginSettings(app: App, pluginId: string, pluginName: string): void {
   try {
-    const setting = (app as any).setting;
+    const setting = (app as unknown as {
+      setting?: { open?: unknown; openTabById?: unknown };
+    }).setting;
     if (setting && typeof setting.open === "function" && typeof setting.openTabById === "function") {
-      setting.open();
-      setting.openTabById(pluginId);
+      (setting.open as () => void).call(setting);
+      (setting.openTabById as (id: string) => void).call(setting, pluginId);
       return;
     }
   } catch (err) {

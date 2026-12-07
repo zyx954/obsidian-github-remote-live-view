@@ -1,6 +1,17 @@
 import { App, requestUrl } from "obsidian";
 import RemoteLiveViewPlugin from "../main";
 import { VIEW_TYPE_GITHUB_REMOTE_FILE, RemoteFileView } from "../views/remote-file-view";
+import type { RepositoryTreeView } from "../views/repository-tree-view";
+
+interface CommitChangedFile {
+  filename: string;
+  status: string;
+  sha: string;
+}
+
+interface CommitDetailsResponse {
+  files?: CommitChangedFile[];
+}
 
 export class PollingService {
   private app: App;
@@ -22,8 +33,8 @@ export class PollingService {
     this.plugin = plugin;
 
     // Listen to window focus/blur
-    window.addEventListener("focus", this.handleFocus.bind(this));
-    window.addEventListener("blur", this.handleBlur.bind(this));
+    window.addEventListener("focus", this.handleFocus);
+    window.addEventListener("blur", this.handleBlur);
   }
 
   public destroy() {
@@ -50,29 +61,29 @@ export class PollingService {
     this.startPolling();
   }
 
-  private handleFocus() {
+  private handleFocus = (): void => {
     this.isWindowFocused = true;
     this.adjustPollingInterval();
-  }
+  };
 
-  private handleBlur() {
+  private handleBlur = (): void => {
     this.isWindowFocused = false;
     this.adjustPollingInterval();
-  }
+  };
 
   private startPolling() {
     this.stopPolling();
     if (!this.owner || !this.repo) return;
 
     const intervalMs = this.getPollingIntervalMs();
-    this.timer = window.setInterval(async () => {
-      await this.checkRemoteHead();
+    this.timer = window.setInterval(() => {
+      void this.checkRemoteHead();
     }, intervalMs);
   }
 
   private stopPolling() {
     if (this.timer) {
-      clearInterval(this.timer);
+      window.clearInterval(this.timer);
       this.timer = null;
     }
   }
@@ -89,7 +100,7 @@ export class PollingService {
     
     // Check if Remote Tree view is visible
     const treeLeaves = this.app.workspace.getLeavesOfType("github-remote-tree-view");
-    const isTreeVisible = treeLeaves.some((leaf) => (leaf.view as any).containerEl.clientWidth > 0);
+    const isTreeVisible = treeLeaves.some((leaf) => leaf.view.containerEl.clientWidth > 0);
 
     if (!isTreeVisible) {
       return 60 * 1000; // 60 seconds when tree is hidden
@@ -128,13 +139,13 @@ export class PollingService {
         });
 
         if (response.status >= 200 && response.status < 300) {
-          const commitData = response.json;
+          const commitData = response.json as CommitDetailsResponse;
           const files = commitData.files || [];
 
           // Notify tree view to display status badges
           const treeViews = this.app.workspace.getLeavesOfType("github-remote-tree-view");
           treeViews.forEach((leaf) => {
-            (leaf.view as any).updateChangedFiles(
+            (leaf.view as RepositoryTreeView).updateChangedFiles(
               files,
               latestSha,
               this.owner,
@@ -152,7 +163,7 @@ export class PollingService {
     }
   }
 
-  private async notifyOpenFileViews(files: any[]) {
+  private async notifyOpenFileViews(files: CommitChangedFile[]) {
     const fileLeaves = this.app.workspace.getLeavesOfType(VIEW_TYPE_GITHUB_REMOTE_FILE);
     
     for (const leaf of fileLeaves) {
