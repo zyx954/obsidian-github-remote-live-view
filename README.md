@@ -2,6 +2,8 @@
 
 Browse a GitHub repository inside your vault without cloning it: rendered Markdown, an outline, a file tree, live updates when new commits land, and optional editing with commits straight to GitHub.
 
+![Screenshot](assets/screenshot.png)
+
 ## Features
 
 - **Repository explorer**: a side panel with the file tree of one or more repositories, file and folder search, hide patterns, and a "Recent changes" list.
