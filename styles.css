@@ -163,10 +163,6 @@
   transition: transform 0.15s ease;
 }
 
-.remote-recent-chevron.is-collapsed {
-  transform: rotate(-90deg);
-}
-
 .remote-recent-body {
   max-height: 150px;
   overflow-y: auto;
@@ -229,10 +225,6 @@
   width: var(--remote-leading-slot-width);
   min-width: var(--remote-leading-slot-width);
   transition: transform 0.15s ease;
-}
-
-.remote-repo-header .collapse-icon.is-collapsed {
-  transform: rotate(-90deg);
 }
 
 .remote-repo-label {
@@ -400,10 +392,6 @@
 .remote-node-folder > .remote-node-row .nav-folder-collapse-indicator.is-collapsed svg:not(#\#) {
   color: var(--remote-folder-arrow-color);
   stroke: var(--remote-folder-arrow-color);
-}
-
-.remote-node-folder > .remote-node-row .nav-folder-collapse-indicator.is-collapsed {
-  transform: rotate(-90deg);
 }
 
 .remote-node-markdown > .remote-node-row .remote-node-name:not(#\#),
@@ -790,10 +778,6 @@
 
 .remote-outline-tree-item.is-collapsed > .tree-item-children {
   display: none;
-}
-
-.remote-outline-tree-item.is-collapsed > .remote-outline-item-self > .collapse-icon {
-  transform: rotate(-90deg);
 }
 
 .remote-file-content-container .markdown-preview-view h1,
